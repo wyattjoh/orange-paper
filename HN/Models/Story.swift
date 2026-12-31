@@ -31,6 +31,9 @@ nonisolated struct Comment: Identifiable, Hashable, Sendable {
     let postedAt: Date
     let replies: [Comment]
 
+    /// Stands in for the author and text of a comment that's gone but still has replies.
+    static let deleted = "[deleted]"
+
     var treeIDs: [Comment.ID] {
         [id] + replies.flatMap(\.treeIDs)
     }

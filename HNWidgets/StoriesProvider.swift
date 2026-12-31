@@ -49,9 +49,16 @@ struct StoriesProvider: AppIntentTimelineProvider {
         let source = HackerNews()
         do {
             let ids = feed == .saved ? SharedDefaults.bookmarks : try await source.storyIDs(in: feed)
-            return try await source.stories(Array(ids.prefix(Self.storyCount)))
+            // Hidden stories leave gaps, so this fetches some to spare.
+            let count = SharedDefaults.filter.isEmpty ? Self.storyCount : Self.storyCount * 3
+            return visible(try await source.stories(Array(ids.prefix(count))), in: feed)
         } catch {
-            return StoryCache.load(feed)
+            return visible(StoryCache.load(feed), in: feed)
         }
+    }
+
+    private func visible(_ stories: [Story], in feed: Feed) -> [Story] {
+        let filter = SharedDefaults.filter
+        return stories.filter { feed == .saved ? !filter.isBlocked($0.author) : filter.allows($0) }
     }
 }

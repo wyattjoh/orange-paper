@@ -46,6 +46,11 @@ enum SharedDefaults {
         store.string(forKey: AppFont.key).flatMap(AppFont.init) ?? .sans
     }
 
+    static var filter: ContentFilter {
+        store.data(forKey: ContentFilter.key)
+            .flatMap { try? JSONDecoder().decode(ContentFilter.self, from: $0) } ?? ContentFilter()
+    }
+
     static let bookmarksKey = "bookmarkedStoryIDs"
 
     static var bookmarks: [Story.ID] {
