@@ -5,6 +5,7 @@ struct CommentRow: View {
     let line: CommentLine
     let hasDivider: Bool
     let onToggle: (Comment.ID) -> Void
+    let onBlock: (String) -> Void
 
     /// Deeper replies share the last indent so text keeps a readable width.
     private static let maxIndent = 6
@@ -33,6 +34,11 @@ struct CommentRow: View {
                         }
                         Button("Copy", systemImage: "doc.on.doc") {
                             UIPasteboard.general.string = String(line.text.characters)
+                        }
+                        if !line.author.isEmpty, line.author != Comment.deleted {
+                            Divider()
+                            ModerationButtons(
+                                report: PostReport(id: line.id, author: line.author), onBlock: onBlock)
                         }
                     }
             }

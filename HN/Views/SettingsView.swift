@@ -5,8 +5,11 @@ struct SettingsView: View {
     @Binding var font: AppFont
     @Binding var hasPaperGrain: Bool
     @Binding var articleMode: ArticleMode
+    @Binding var filter: ContentFilter
 
     @Environment(\.dismiss) private var dismiss
+
+    private static let repository = URL(string: "https://github.com/wyattjoh/orange-paper/blob/main")!
 
     var body: some View {
         NavigationStack {
@@ -46,6 +49,33 @@ struct SettingsView: View {
                 .pickerStyle(.inline)
                 Section {
                     NavigationLink {
+                        BlockedPeopleView(filter: $filter)
+                    } label: {
+                        CountRow(title: "Blocked people", count: filter.blockedAuthors.count)
+                    }
+                    NavigationLink {
+                        MutedWordsView(filter: $filter)
+                    } label: {
+                        CountRow(title: "Muted words", count: filter.mutedWords.count)
+                    }
+                } header: {
+                    Text("Hidden posts").appFont(.headline, weight: .semibold)
+                }
+                Section {
+                    Link(destination: Self.repository.appending(path: "SUPPORT.md")) {
+                        Text("Help and contact").appFont(.body)
+                    }
+                    Link(destination: Self.repository.appending(path: "PRIVACY.md")) {
+                        Text("Privacy policy").appFont(.body)
+                    }
+                } header: {
+                    Text("Support").appFont(.headline, weight: .semibold)
+                } footer: {
+                    Text("Orange Paper isn't affiliated with Y Combinator or Hacker News.")
+                        .appFont(.footnote)
+                }
+                Section {
+                    NavigationLink {
                         FontLicenseView()
                     } label: {
                         LabeledContent {
@@ -68,6 +98,19 @@ struct SettingsView: View {
         }
         .sensoryFeedback(.selection, trigger: tint)
         .sensoryFeedback(.selection, trigger: font)
+    }
+}
+
+private struct CountRow: View {
+    let title: LocalizedStringKey
+    let count: Int
+
+    var body: some View {
+        LabeledContent {
+            Text(count, format: .number).appFont(.body)
+        } label: {
+            Text(title).appFont(.body)
+        }
     }
 }
 
@@ -104,7 +147,10 @@ private struct TintSwatch: View {
     @Previewable @State var font = AppFont.sans
     @Previewable @State var hasPaperGrain = true
     @Previewable @State var articleMode = ArticleMode.reader
-    SettingsView(tint: $tint, font: $font, hasPaperGrain: $hasPaperGrain, articleMode: $articleMode)
-        .tint(tint.color)
-        .preferredColorScheme(.dark)
+    @Previewable @State var filter = ContentFilter()
+    SettingsView(
+        tint: $tint, font: $font, hasPaperGrain: $hasPaperGrain, articleMode: $articleMode, filter: $filter
+    )
+    .tint(tint.color)
+    .preferredColorScheme(.dark)
 }

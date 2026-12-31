@@ -8,7 +8,7 @@ settings:
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     TARGETED_DEVICE_FAMILY: "1,2"
     GENERATE_INFOPLIST_FILE: YES
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: 1
     DEVELOPMENT_TEAM: 2FUZU7PSQ3
 targets:
@@ -21,6 +21,11 @@ targets:
     info:
       path: .build/HN-Info.plist
       properties:
+        CFBundleDisplayName: Orange Paper
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.news
+        ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [PaperMono-Regular.ttf, PaperMono-SemiBold.ttf, PaperMono-Bold.ttf]
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [dev.wyattjoh.hn.refresh]
@@ -53,6 +58,7 @@ targets:
       - HN/API/StorySource.swift
       - HN/Models/AppFont.swift
       - HN/Models/AppTint.swift
+      - HN/Models/ContentFilter.swift
       - HN/Models/Feed.swift
       - HN/Models/Story.swift
       - HN/Models/StoryKind.swift
@@ -61,7 +67,9 @@ targets:
     info:
       path: .build/HNWidgets-Info.plist
       properties:
-        CFBundleDisplayName: HN
+        CFBundleDisplayName: Orange Paper
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIAppFonts: [PaperMono-Regular.ttf, PaperMono-SemiBold.ttf, PaperMono-Bold.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

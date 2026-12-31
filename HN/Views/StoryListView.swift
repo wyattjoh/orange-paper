@@ -6,6 +6,7 @@ struct StoryListView: View {
     let isPanel: Bool
 
     @State private var isShowingSettings = false
+    @State private var authorToBlock: String?
 
     var body: some View {
         let stories = model.stories
@@ -35,6 +36,12 @@ struct StoryListView: View {
                     if let url = story.url {
                         ShareLink(item: url)
                     }
+                    if !story.author.isEmpty {
+                        Divider()
+                        ModerationButtons(report: PostReport(id: story.id, author: story.author)) {
+                            authorToBlock = $0
+                        }
+                    }
                 } preview: {
                     StoryPreview(
                         kind: story.kind, title: story.headline, domain: story.domain,
@@ -57,9 +64,9 @@ struct StoryListView: View {
                     }
                 }
             }
-            if !stories.isEmpty, model.hasMoreStories {
+            if !stories.isEmpty || model.isEveryStoryHidden, model.hasMoreStories {
                 NextPageRow(hasFailed: model.hasFeedFailed) { await model.loadMoreStories() }
-                    .task(id: stories.count) {
+                    .task(id: model.loadedStoryCount) {
                         if !model.hasFeedFailed { await model.loadMoreStories() }
                     }
                     .listRowSeparator(.hidden)
@@ -84,19 +91,28 @@ struct StoryListView: View {
                             .appFont(.title2, weight: .bold)
                     }
                     .transition(.blurReplace)
+                } else if model.isEveryStoryHidden {
+                    // While there are more pages, the list's own last row shows the progress.
+                    if !model.hasMoreStories {
+                        ContentUnavailableView {
+                            Label("Every story here is hidden", systemImage: "eye.slash")
+                                .appFont(.title2, weight: .bold)
+                        }
+                    }
                 } else {
                     ProgressView()
                 }
             }
         }
         .animation(.smooth, value: stories.isEmpty)
+        .blockAlert(for: $authorToBlock) { author in withAnimation { model.block(author) } }
         .refreshable { await model.refresh(model.feed) }
         .task(id: model.feed) { await model.openFeed() }
         .appTitle(Text(model.feed.title))
         .sheet(isPresented: $isShowingSettings) {
             SettingsView(
                 tint: $model.tint, font: $model.font, hasPaperGrain: $model.hasPaperGrain,
-                articleMode: $model.articleMode
+                articleMode: $model.articleMode, filter: $model.filter
             )
             .tint(model.tint.color)
             .presentationDetents([.medium, .large])

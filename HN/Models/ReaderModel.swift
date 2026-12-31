@@ -9,6 +9,8 @@ enum DetailRoute: Hashable {
 /// The comments on a story, as far as they've loaded.
 struct Discussion {
     var comments: [Comment] = []
+    /// The comments the reader's filter lets through.
+    var visibleComments: [Comment] = []
     var isLoading = false
     var hasFailed = false
     /// Set once every comment is in.
@@ -56,6 +58,17 @@ final class ReaderModel {
         }
     }
 
+    var filter: ContentFilter {
+        didSet {
+            guard filter != oldValue else { return }
+            SharedDefaults.store.set(try? JSONEncoder().encode(filter), forKey: ContentFilter.key)
+            for id in discussions.keys {
+                discussions[id]?.visibleComments = filter.visible(discussions[id]?.comments ?? [])
+            }
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
     private static let paperGrainKey = "paperGrain"
 
     /// How far each feed has been read into.
@@ -83,6 +96,7 @@ final class ReaderModel {
         bookmarkedStoryIDs = bookmarkStore.local
         tint = SharedDefaults.tint
         font = SharedDefaults.font
+        filter = SharedDefaults.filter
         hasPaperGrain = SharedDefaults.store.object(forKey: Self.paperGrainKey) as? Bool ?? true
         articleMode =
             SharedDefaults.store.string(forKey: ArticleMode.key).flatMap(ArticleMode.init) ?? .reader
@@ -92,11 +106,24 @@ final class ReaderModel {
         selectedStoryID.flatMap { knownStories[$0] }
     }
 
-    /// The part of the feed loaded so far.
+    /// The part of the feed loaded so far, less what the reader has hidden.
     var stories: [Story] {
+        loadedStories.filter { story in
+            // Saving a story is a clearer wish than muting a word in it.
+            feed == .saved ? !filter.isBlocked(story.author) : filter.allows(story)
+        }
+    }
+
+    private var loadedStories: [Story] {
         guard let listing = listings[feed] else { return [] }
         return shownIDs(of: feed, in: listing).compactMap { knownStories[$0] }
     }
+
+    /// Grows with every page, even one with nothing to show in it.
+    var loadedStoryCount: Int { listings[feed]?.shownCount ?? 0 }
+
+    /// Whether stories have loaded but the filter hides them all.
+    var isEveryStoryHidden: Bool { !loadedStories.isEmpty && stories.isEmpty }
 
     var hasMoreStories: Bool {
         guard let listing = listings[feed] else { return false }
@@ -181,17 +208,23 @@ final class ReaderModel {
         }
         let isReload = previous.loadedAt != nil
         discussions[id] = Discussion(
-            comments: isReload ? previous.comments : [], isLoading: true, loadedAt: previous.loadedAt)
+            comments: isReload ? previous.comments : [],
+            visibleComments: isReload ? previous.visibleComments : [],
+            isLoading: true, loadedAt: previous.loadedAt)
         do {
             let latest = try await source.stories([id])
             remember(latest)
             var comments: [Comment] = []
             for try await thread in source.threads(latest.first?.threadIDs ?? []) {
                 comments.append(thread)
-                if !isReload { discussions[id]?.comments = comments }
+                if !isReload {
+                    discussions[id]?.comments = comments
+                    discussions[id]?.visibleComments += filter.visible([thread])
+                }
             }
             try Task.checkCancellation()
-            discussions[id] = Discussion(comments: comments, loadedAt: .now)
+            discussions[id] = Discussion(
+                comments: comments, visibleComments: filter.visible(comments), loadedAt: .now)
         } catch {
             discussions[id]?.isLoading = false
             discussions[id]?.hasFailed = !Task.isCancelled
@@ -200,7 +233,7 @@ final class ReaderModel {
 
     /// The first few threads, for a peek at the discussion.
     func topComments(of story: Story, count: Int) async -> [Comment] {
-        let loaded = discussion(of: story.id).comments
+        let loaded = discussion(of: story.id).visibleComments
         if !loaded.isEmpty { return Array(loaded.prefix(count)) }
         var comments: [Comment] = []
         do {
@@ -208,7 +241,7 @@ final class ReaderModel {
                 comments.append(thread)
             }
         } catch {}
-        return comments
+        return filter.visible(comments)
     }
 
     /// Opens a story from a widget link, fetching it first when it isn't in any loaded feed.
@@ -220,6 +253,11 @@ final class ReaderModel {
         }
         detailPath = []
         selectedStoryID = id
+    }
+
+    func block(_ author: String) {
+        if selectedStory?.author == author { selectedStoryID = nil }
+        filter.block(author)
     }
 
     func isBookmarked(_ id: Story.ID) -> Bool {

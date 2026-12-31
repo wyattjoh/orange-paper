@@ -95,8 +95,9 @@ extension Comment {
         guard !item.isGone || !replies.isEmpty else { return nil }
         self.init(
             id: item.id,
-            author: item.isGone ? "[deleted]" : item.by ?? "",
-            text: item.isGone ? "[deleted]" : PostText.attributed(from: item.text ?? ""),
+            author: item.isGone ? Comment.deleted : item.by ?? "",
+            text: item.isGone
+                ? AttributedString(Comment.deleted) : PostText.attributed(from: item.text ?? ""),
             postedAt: item.time ?? .now,
             replies: replies
         )

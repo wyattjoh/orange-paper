@@ -6,13 +6,14 @@ struct CommentsView: View {
 
     @State private var position = ScrollPosition(idType: Int.self)
     @State private var highlightedID: Comment.ID?
+    @State private var authorToBlock: String?
 
     var body: some View {
         let discussion = model.discussion(of: story.id)
         let lines = CommentThread.lines(
-            for: discussion.comments, by: story.author, collapsed: model.collapsedCommentIDs)
+            for: discussion.visibleComments, by: story.author, collapsed: model.collapsedCommentIDs)
         let nextThread = CommentThread.nextThread(after: position.viewID(type: Int.self), in: lines)
-        let isAllCollapsed = !lines.isEmpty && model.areThreadsCollapsed(discussion.comments)
+        let isAllCollapsed = !lines.isEmpty && model.areThreadsCollapsed(discussion.visibleComments)
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -25,11 +26,22 @@ struct CommentsView: View {
                     points: story.points,
                     postedAt: story.postedAt
                 )
+                .contextMenu {
+                    if !story.author.isEmpty {
+                        ModerationButtons(report: PostReport(id: story.id, author: story.author)) {
+                            authorToBlock = $0
+                        }
+                    }
+                }
                 .id(story.id)
                 ForEach(lines) { line in
                     CommentRow(
                         line: line, hasDivider: line.ancestors.isEmpty && line.id != lines.first?.id
-                    ) { toggle($0, in: lines) }
+                    ) {
+                        toggle($0, in: lines)
+                    } onBlock: {
+                        authorToBlock = $0
+                    }
                     .background(.tint.opacity(highlightedID == line.id ? 0.18 : 0))
                     .transition(.offset(y: -12).combined(with: .opacity))
                 }
@@ -54,6 +66,7 @@ struct CommentsView: View {
         }
         .scrollPosition($position, anchor: .top)
         .paperBackground()
+        .blockAlert(for: $authorToBlock) { author in withAnimation { model.block(author) } }
         .task { await model.loadComments(of: story.id) }
         .refreshable { await model.loadComments(of: story.id, force: true) }
         .task(id: highlightedID) {
@@ -79,9 +92,9 @@ struct CommentsView: View {
                 ) {
                     withAnimation(.snappy) {
                         if isAllCollapsed {
-                            model.expandThreads(discussion.comments)
+                            model.expandThreads(discussion.visibleComments)
                         } else {
-                            model.collapseThreads(discussion.comments)
+                            model.collapseThreads(discussion.visibleComments)
                         }
                     }
                 }
