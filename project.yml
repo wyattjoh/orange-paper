@@ -1,0 +1,77 @@
+name: HN
+options:
+  deploymentTarget:
+    iOS: "27.1"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    TARGETED_DEVICE_FAMILY: "1,2"
+    GENERATE_INFOPLIST_FILE: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: 1
+    DEVELOPMENT_TEAM: 2FUZU7PSQ3
+targets:
+  HN:
+    type: application
+    platform: iOS
+    sources: [HN]
+    dependencies:
+      - target: HNWidgets
+    info:
+      path: .build/HN-Info.plist
+      properties:
+        UIAppFonts: [PaperMono-Regular.ttf, PaperMono-SemiBold.ttf, PaperMono-Bold.ttf]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [dev.wyattjoh.hn.refresh]
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.wyattjoh.hn
+            CFBundleURLSchemes: [hn]
+    entitlements:
+      path: HN/HN.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.wyattjoh.hn]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(CFBundleIdentifier)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.wyattjoh.hn
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+  HNWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - HNWidgets
+      - HN/Assets.xcassets
+      - HN/Fonts
+      - HN/API/HackerNews.swift
+      - HN/API/PostText.swift
+      - HN/API/StoryCache.swift
+      - HN/API/StorySource.swift
+      - HN/Models/AppFont.swift
+      - HN/Models/AppTint.swift
+      - HN/Models/Feed.swift
+      - HN/Models/Story.swift
+      - HN/Models/StoryKind.swift
+      - HN/Models/StoryLink.swift
+      - HN/Samples/SampleData.swift
+    info:
+      path: .build/HNWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: HN
+        UIAppFonts: [PaperMono-Regular.ttf, PaperMono-SemiBold.ttf, PaperMono-Bold.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: HNWidgets/HNWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.wyattjoh.hn]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.wyattjoh.hn.widgets
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: lint and build
+    # The image defaults to an older Xcode, so DEVELOPER_DIR picks the version the app is built with.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Installs the XcodeGen version pinned in mise.toml.
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - name: Lint
+        run: xcrun swift-format lint --strict --recursive HN HNWidgets
+      - name: Generate the Xcode project
+        run: xcodegen generate
+      - name: Build
+        run: >-
+          xcodebuild build
+          -project HN.xcodeproj
+          -scheme HN
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath .build/DerivedData
+          CODE_SIGNING_ALLOWED=NO

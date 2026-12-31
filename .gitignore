@@ -1,0 +1,10 @@
+.scratch/
+.claude/worktrees/
+.claude/skills/
+.agents/skills/
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+/HN.xcodeproj/
