@@ -1,10 +1,10 @@
-# HN
+# Orange Paper
 
-<img src="HN/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="HN app icon" width="128">
+<img src="HN/Assets.xcassets/AppIcon.appiconset/AppIcon.png" alt="Orange Paper app icon" width="128">
 
-A Hacker News reader for iPhone and iPad, written in SwiftUI with no third-party packages.
+A calm Hacker News reader for iPhone and iPad, written in SwiftUI with no third-party packages.
 
-[![CI](https://github.com/wyattjoh/hn/actions/workflows/ci.yml/badge.svg)](https://github.com/wyattjoh/hn/actions/workflows/ci.yml)
+[![CI](https://github.com/wyattjoh/orange-paper/actions/workflows/ci.yml/badge.svg)](https://github.com/wyattjoh/orange-paper/actions/workflows/ci.yml)
 
 <img src="docs/unfolded.jpg" alt="The story list beside a comment thread on an unfolded iPhone" width="100%">
 
@@ -23,6 +23,7 @@ The stories and people in these screenshots are invented.
 - Bookmarks that sync through iCloud
 - Home Screen, Lock Screen and StandBy widgets for any feed, including saved stories
 - A layout that adapts between a single stack and a sidebar, including when a foldable iPhone opens
+- Blocked people, muted words, and reports to the Hacker News moderators
 - A choice of tint, font and paper grain background
 
 ## Building
@@ -44,6 +45,8 @@ CI checks formatting and builds for the simulator. To check formatting yourself:
 ```sh
 xcrun swift-format lint --strict --recursive HN HNWidgets
 ```
+
+Get help in [SUPPORT.md](SUPPORT.md), and read the [privacy policy](PRIVACY.md).
 
 ## License
 
