@@ -10,9 +10,10 @@ The text and answers to enter in App Store Connect for version 1.0.0.
 | Subtitle | A calm, paper-like reader |
 | Bundle ID | `dev.wyattjoh.hn` |
 | SKU | `orange-paper` |
-| Primary language | English (U.S.) |
+| Primary language | English (Canada) |
 | Category | News |
-| Price | Free |
+| Price | US$0.29, the lowest Apple offers, with comparable prices elsewhere |
+| Availability | Every country or region except China mainland, which asks for a security assessment and an AI content declaration |
 | Privacy policy | https://github.com/wyattjoh/orange-paper/blob/main/PRIVACY.md |
 | Support URL | https://github.com/wyattjoh/orange-paper/blob/main/SUPPORT.md |
 | Marketing URL | https://github.com/wyattjoh/orange-paper |
@@ -64,6 +65,7 @@ Answer the questionnaire this way, and accept the rating Apple calculates:
 - **User-generated content:** yes. Blocking, muting and reporting are built in.
 - **Unrestricted web access:** yes. Articles open inside the app and their links can be followed.
 - **Profanity, mature themes, and alcohol or drug references:** infrequent, because posts are written by the public.
+- **Social media:** no. The app is read-only, with no posting, voting or following.
 - **Messaging, advertising, gambling, contests, loot boxes and medical advice:** no.
 
 ## Other answers
